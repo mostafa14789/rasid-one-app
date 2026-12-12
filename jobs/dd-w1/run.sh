@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RASID ONE · Double Dose week-1 studio job v4 (owner-approved 2026-12-12, cap $10)
+# RASID ONE · Double Dose week-1 studio job v5 (owner-approved 2026-12-12, cap $10)
 # Runs on a RunPod GPU pod. Inputs: public CDN photos. Outputs: PUT to presigned URLs in env OUT_1..OUT_6, OUT_LOG.
 set -u
 export HF_HOME=/workspace/hf
@@ -15,10 +15,10 @@ pushlog(){ [ -n "${OUT_LOG:-}" ] && curl -s -m 30 -o /dev/null -X PUT -H "Conten
 ( while true; do sleep 45; echo "$(date -u +%H:%M:%S) hb hf=$(du -sh /workspace/hf 2>/dev/null | cut -f1) gpu=$(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader 2>/dev/null)" >> "$LOG"; pushlog; done ) &
 HB=$!
 
-log "v4 start $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader) py=$(python3 -V) torch=$(python3 -c 'import torch;print(torch.__version__, torch.cuda.is_available())' 2>&1)"
+log "v5 start $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader) py=$(python3 -V) torch=$(python3 -c 'import torch;print(torch.__version__, torch.cuda.is_available())' 2>&1)"
 pushlog
 TV=$(python3 -c "import torch;print(torch.__version__.split('+')[0])")
-pip install --no-cache-dir -U "torch==$TV" diffusers transformers accelerate safetensors pillow rembg >> "$LOG" 2>&1
+pip install --no-cache-dir -U "torch==$TV" diffusers transformers accelerate safetensors pillow "rembg[cpu]" >> "$LOG" 2>&1
 log "deps exit=$? torch=$(python3 -c 'import torch;print(torch.__version__, torch.cuda.is_available())' 2>&1)"
 pushlog
 
