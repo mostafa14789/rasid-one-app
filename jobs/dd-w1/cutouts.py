@@ -2,6 +2,7 @@
 # segment it with SAM (box prompt), refine the edge, and save a full-resolution RGBA PNG (exact pixels, no repaint).
 import os, time, subprocess, numpy as np, torch
 from PIL import Image, ImageOps, ImageFilter
+from scipy import ndimage
 from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection, SamModel, SamProcessor
 
 LOG = "/workspace/job/log.txt"
@@ -60,7 +61,17 @@ for src, key, prompt in JOBS:
         with torch.no_grad(): sout = smodel(**sin, multimask_output=True)
         masks = sproc.image_processor.post_process_masks(sout.pred_masks.cpu(), sin["original_sizes"].cpu(), sin["reshaped_input_sizes"].cpu())[0][0]
         scores = sout.iou_scores.cpu()[0][0]
-        m = masks[int(scores.argmax())].numpy().astype(np.uint8) * 255
+        # pick the candidate that covers the most of the detection box (whole box, not just the lid), then fill interior holes
+        cands = [mm.numpy() for mm in masks]
+        bx0, by0, bx1, by1 = [int(v) for v in b]
+        areas = [c[by0:by1, bx0:bx1].mean() for c in cands]
+        m = cands[int(np.argmax(areas))]
+        m = ndimage.binary_fill_holes(m)
+        # keep only the largest connected component
+        lab, n = ndimage.label(m)
+        if n > 1:
+            sizes = ndimage.sum(m, lab, range(1, n + 1)); m = lab == (int(np.argmax(sizes)) + 1)
+        m = m.astype(np.uint8) * 255
         # 3) refine edge: small close + feather, upscale to full res
         mimg = Image.fromarray(m).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
         mfull = mimg.resize((FW, FH), Image.LANCZOS)
@@ -71,7 +82,7 @@ for src, key, prompt in JOBS:
         cut = rgba.crop((x0, y0, x1 + 1, y1 + 1))
         fn = key.lower() + ".png"; cut.save(fn, optimize=False)
         cov = (a > 128).mean()
-        log(key, src, f"det={float(res['scores'].max()):.2f} iou={float(scores.max()):.2f} cov={cov:.2f} size={cut.size} {time.time()-t:.0f}s upload", push(fn, os.environ.get(key, ""), "image/png"))
+        log(key, src, f"det={float(res['scores'].max()):.2f} boxcov={max(areas):.2f} cov={cov:.2f} size={cut.size} {time.time()-t:.0f}s upload", push(fn, os.environ.get(key, ""), "image/png"))
         pv = cut.copy(); pv.thumbnail((500, 500))
         bg = Image.new("RGBA", pv.size, (40, 90, 88, 255)); bg.alpha_composite(pv); previews.append(bg.convert("RGB"))
     except Exception as e:
