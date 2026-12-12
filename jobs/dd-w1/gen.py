@@ -47,6 +47,7 @@ def load():
         try:
             log("loading", name)
             p = QwenImageEditPlusPipeline.from_pretrained(name, torch_dtype=torch.bfloat16)
+            log("downloaded", name); pushlog()
             p.to("cuda")
             log("loaded", name)
             return p
@@ -54,6 +55,8 @@ def load():
             log("load failed", name, repr(e)[:300])
     raise SystemExit("no model")
 
+log("torch", torch.__version__, "cuda", torch.cuda.is_available())
+pushlog()
 pipe = load()
 pushlog()
 gen = torch.Generator("cuda").manual_seed(7)
