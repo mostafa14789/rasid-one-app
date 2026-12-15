@@ -1,5 +1,5 @@
-:HL["/rasid-one-app/_next/static/chunks/12vt_n-02e0zf.css","style"]
+:HL["/rasid-one-app/_next/static/chunks/09t5y5on7twjn.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"companies","h":96,"c":"$Q2"}]]
-0:{"b":"PMLZg3qrLdfuBBnKaPu_A","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"WkrGGOr1XCBLOCc2WeoRb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
