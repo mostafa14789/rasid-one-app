@@ -1,0 +1,5 @@
+:HL["/rasid-one-app/_next/static/chunks/1ux4n_5i1x_d7.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"files","h":96,"c":"$Q2"}]]
+0:{"b":"Mw6tNri52KiRnPz5rgBQz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
